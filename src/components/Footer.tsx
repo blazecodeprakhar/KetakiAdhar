@@ -103,21 +103,32 @@ const Footer = () => {
             <div className="space-y-4">
               <div className="flex items-start space-x-3">
                 <MapPin className="w-5 h-5 text-primary-400 mt-1 flex-shrink-0" />
-                <div>
+                <div className="space-y-2">
                   <p className="text-gray-400 leading-relaxed text-sm">
                     {f.address}
+                  </p>
+                  <p className="text-gray-400 leading-relaxed text-sm">
+                    {f.usaAddress || 'Ketaki Group – USA Office: 2048 Chestnut Street, Suite 10B, New York, NY 10002, United States'}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center space-x-3">
-                <Phone className="w-5 h-5 text-primary-400 flex-shrink-0" />
-                <a 
-                  href="tel:8062177240" 
-                  className="text-gray-400 hover:text-primary-400 transition-colors font-medium text-sm"
-                >
-                  {f.phone || '+91 80621 77240'}
-                </a>
+              <div className="flex items-start space-x-3">
+                <Phone className="w-5 h-5 text-primary-400 mt-0.5 flex-shrink-0" />
+                <div className="flex flex-col space-y-1">
+                  <a 
+                    href="tel:8062177240" 
+                    className="text-gray-400 hover:text-primary-400 transition-colors font-medium text-sm"
+                  >
+                    {f.phone || '+91 80621 77240'}
+                  </a>
+                  <a 
+                    href="tel:+15622440500" 
+                    className="text-gray-400 hover:text-primary-400 transition-colors font-medium text-sm"
+                  >
+                    {f.usaPhone || '+1 5622440500'}
+                  </a>
+                </div>
               </div>
 
               <div className="flex items-center space-x-3">

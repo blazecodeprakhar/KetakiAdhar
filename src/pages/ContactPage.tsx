@@ -8,26 +8,14 @@ const ContactUs = () => {
   const { t } = useLanguage();
   const c = t.contactPage;
   const { showToast } = useToast();
-  const [copiedEmail, setCopiedEmail] = useState(false);
-  const [copiedPhone, setCopiedPhone] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  const handleCopyEmail = () => {
+  const handleCopy = (value: string, key: string, label: string) => {
     try {
-      navigator.clipboard.writeText('info@ketakiadhar.in');
-      setCopiedEmail(true);
-      showToast('Email address info@ketakiadhar.in copied to clipboard!', 'info');
-      setTimeout(() => setCopiedEmail(false), 2500);
-    } catch (e) {
-      // fallback
-    }
-  };
-
-  const handleCopyPhone = () => {
-    try {
-      navigator.clipboard.writeText('8062177240');
-      setCopiedPhone(true);
-      showToast('Phone number 8062177240 copied to clipboard!', 'info');
-      setTimeout(() => setCopiedPhone(false), 2500);
+      navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      showToast(`${label} ${value} copied to clipboard!`, 'info');
+      setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 2500);
     } catch (e) {
       // fallback
     }
@@ -47,27 +35,30 @@ const ContactUs = () => {
     {
       icon: MapPin,
       title: c.officeTitle,
-      details: [c.officeAddress],
       color: "from-primary-500 to-primary-600",
-      isEmail: false,
-      isPhone: false,
+      items: [
+        { label: 'India Office', text: c.officeAddress },
+        { label: c.usaOfficeLabel, text: c.usaOfficeAddress },
+      ],
     },
     {
       icon: Phone,
       title: c.phoneTitle,
-      details: [c.phoneNumber, c.phoneHours],
       color: "from-emerald-500 to-teal-600",
-      isEmail: false,
-      isPhone: true,
-      phoneHref: "tel:8062177240",
+      items: [
+        { label: 'India', text: c.phoneNumber, href: 'tel:8062177240', copyValue: '8062177240', copyKey: 'phone-in', copyLabel: 'Phone number' },
+        { label: 'USA', text: c.usaPhoneNumber, href: 'tel:+15622440500', copyValue: '+1 5622440500', copyKey: 'phone-us', copyLabel: 'USA phone number' },
+        { text: c.phoneHours },
+      ],
     },
     {
       icon: Mail,
       title: c.emailTitle,
-      details: ["info@ketakiadhar.in", c.emailResponse],
       color: "from-accent-500 to-accent-600",
-      isEmail: true,
-      isPhone: false,
+      items: [
+        { text: 'info@ketakiadhar.in', href: 'mailto:info@ketakiadhar.in', copyValue: 'info@ketakiadhar.in', copyKey: 'email', copyLabel: 'Email address' },
+        { text: c.emailResponse },
+      ],
     }
   ];
 
@@ -150,49 +141,38 @@ const ContactUs = () => {
                       <Icon className="w-8 h-8 text-white" />
                     </div>
                     <h3 className="text-xl font-bold text-gray-900 mb-4">{info.title}</h3>
-                    <div className="space-y-2">
-                      {info.details.map((detail, idx) => (
-                        <p key={idx} className="text-gray-600 flex items-center flex-wrap">
-                          {info.isPhone && idx === 0 ? (
-                            <a 
-                              href={info.phoneHref}
-                              className="font-semibold text-gray-900 hover:text-primary-600 transition-colors"
-                            >
-                              {detail}
-                            </a>
-                          ) : info.isEmail && idx === 0 ? (
-                            <a 
-                              href="mailto:info@ketakiadhar.in"
-                              className="font-semibold text-gray-900 hover:text-primary-600 transition-colors"
-                            >
-                              {detail}
-                            </a>
-                          ) : (
-                            <span>{detail}</span>
+                    <div className="space-y-3">
+                      {info.items.map((item, idx) => (
+                        <div key={idx} className="text-gray-600 text-sm leading-relaxed">
+                          {item.label && (
+                            <div className="text-xs font-semibold uppercase tracking-wider text-primary-700 mb-0.5">
+                              {item.label}
+                            </div>
                           )}
+                          <div className="flex items-center flex-wrap gap-2">
+                            {item.href ? (
+                              <a
+                                href={item.href}
+                                className="font-semibold text-gray-900 hover:text-primary-600 transition-colors"
+                              >
+                                {item.text}
+                              </a>
+                            ) : (
+                              <span>{item.text}</span>
+                            )}
 
-                          {info.isPhone && idx === 0 && (
-                            <button
-                              type="button"
-                              onClick={handleCopyPhone}
-                              className="ml-2 text-xs bg-primary-100 hover:bg-primary-200 text-primary-800 px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer"
-                              title="Copy phone number"
-                            >
-                              {copiedPhone ? 'Copied!' : 'Copy'}
-                            </button>
-                          )}
-
-                          {info.isEmail && idx === 0 && (
-                            <button
-                              type="button"
-                              onClick={handleCopyEmail}
-                              className="ml-2 text-xs bg-primary-100 hover:bg-primary-200 text-primary-800 px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer"
-                              title="Copy email address"
-                            >
-                              {copiedEmail ? 'Copied!' : 'Copy'}
-                            </button>
-                          )}
-                        </p>
+                            {item.copyValue && item.copyKey && (
+                              <button
+                                type="button"
+                                onClick={() => handleCopy(item.copyValue!, item.copyKey!, item.copyLabel || 'Value')}
+                                className="text-xs bg-primary-100 hover:bg-primary-200 text-primary-800 px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer"
+                                title={`Copy ${item.copyLabel || 'value'}`}
+                              >
+                                {copiedKey === item.copyKey ? 'Copied!' : 'Copy'}
+                              </button>
+                            )}
+                          </div>
+                        </div>
                       ))}
                     </div>
                   </div>
